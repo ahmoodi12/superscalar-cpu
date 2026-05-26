@@ -1,0 +1,313 @@
+{
+  "hardware": {
+    "endianness": "big",
+    "arcitecture": ["harvard", "RISC"],
+    "reg file size": 16,
+    "special regs": ["r13", "r14", "r15"],
+    "reg width": 16,
+    "address width": 24,
+    "data width": 16,
+    "opcode size": 8,
+    "stack min": 0,
+    "stack max": 255,
+    "data types": {
+      "i32": { "reg": 2, "stack": 1 }
+    }
+  },
+  "operand types": {
+    "reg": {
+      "aliases": ["register", "reg"],
+      "re": "r(\\d+)",
+      "size": 4,
+      "convertable": true,
+
+      "can be evaluated": false
+    },
+    "immediate": {
+      "aliases": ["imm", "immediate"],
+      "re": "([+-]?(?:0x[0-9a-fA-F]+|0b[01]+|0o[0-7]+|\\d+))",
+      "size": 16,
+      "convertable": true,
+      "can be evaluated": true
+    },
+    "condition": {
+      "aliases": ["cond", "condition"],
+      "re": "@([+-]?(?:0x[0-9a-fA-F]+|0b[01]+|0o[0-7]+|\\d+))",
+      "size": 4,
+      "convertable": true,
+      "can be evaluated": false
+    },
+
+    "address": {
+      "aliases": ["addr", "address"],
+      "re": "\\$([+-]?(?:0x[0-9a-fA-F]+|0b[01]+|0o[0-7]+|\\d+))",
+      "size": 16,
+      "convertable": true,
+      "can be evaluated": true
+    }
+  },
+  "pseudo": {
+    "clr": ["ldi {op1}, {op2}, 0"],
+
+    "inc": ["addi {op1}, 1, {op1}"],
+    "dec": ["subi {op1}, 1, {op1}"],
+
+    "jmp": ["ldi {op1}, r15, {op2}"],
+    "jmpr": ["mov {op1}, {op2}, r15"],
+    "brar": ["add {op1}, r15, {op2}, r15"],
+
+    "push": ["inc r13", "sto @0, r13, {op1}"],
+    "pop": ["lod @0, r13, {op1}", "dec r13"],
+
+    "call": ["push r15", "jmp @0, {op1}", "dec r13"],
+    "callr": ["push r15", "jmpr @0, {op1}", "dec r13"],
+
+    "ret": ["lod {op1}, r13, r15"],
+
+    "local_s": [
+      "subi {op1}, {op3}, {op1}",
+      "sto true, {op1}, {op2}",
+      "addi {op1}, {op3}, {op1}"
+    ],
+    "local_g": [
+      "subi {op1}, {op3}, {op1}",
+      "lod true, {op1}, {op2}",
+      "addi {op1}, {op3}, {op1}"
+    ],
+
+    "swap": [
+      "xor true, {op2}, {op3}, {op2}",
+      "xor true, {op3}, {op2}, {op3}",
+      "xor true, {op2}, {op3}, {op2}"
+    ],
+
+    "for": ["dec {op1}", "jmp uhi, {op2}"]
+  },
+  "opcodes": {
+    "nop": "0b000000_00",
+    "add": "0b000001_00",
+    "adc": "0b000010_00",
+    "sub": "0b000011_00",
+    "sbc": "0b000100_00",
+    "or": "0b000101_00",
+    "and": "0b000110_00",
+    "xor": "0b000111_00",
+
+    "cmp": "0b001000_00",
+    "test": "0b001001_00",
+
+    "mov": "0b001010_00",
+    "not": "0b001011_00",
+    "neg": "0b001100_00",
+
+    "rsh": "0b001101_00",
+    "rshc": "0b001110_00",
+    "lsh": "0b001111_00",
+    "lshc": "0b010000_00",
+    "arsh": "0b010001_00",
+
+    "lod": "0b010010_00",
+    "sto": "0b010011_00",
+
+    "addi": "0b000000_01",
+    "adci": "0b000001_01",
+    "subi": "0b000010_01",
+    "sbci": "0b000011_01",
+    "ori": "0b000100_01",
+    "andi": "0b000101_01",
+    "xori": "0b000110_01",
+
+    "addia": "0b000111_01",
+    "adcia": "0b001000_01",
+    "subia": "0b001001_01",
+    "sbcia": "0b001010_01",
+    "oria": "0b001011_01",
+    "andia": "0b001100_01",
+    "xoria": "0b001101_01",
+
+    "cmpi": "0b000000_10",
+    "testi": "0b000001_10",
+    "cmpia": "0b000010_10",
+    "testia": "0b000011_10",
+
+    "rshci": "0b000100_10",
+    "lshci": "0b000101_10",
+
+    "ldi": "0b000000_11",
+    "lodi": "0b000001_11",
+    "stoi": "0b000010_11",
+    "stoid": "0b00011_11",
+
+    "hlt": "0b000100_11"
+  },
+
+  "syntax templates": {
+    "empty": [],
+    "crr": ["cond", "reg", "reg"],
+    "crri": ["cond", "reg", "reg", "imm"],
+    "cr": ["cond", "reg"],
+    "ci": ["cond", "imm"],
+    "cri": ["cond", "reg", "imm"],
+    "rir": ["reg", "imm", "reg"],
+    "ri": ["reg", "imm"],
+    "rr": ["reg", "reg"],
+    "carr": ["cond", "addr", "reg", "reg"],
+    "car": ["cond", "addr", "reg"],
+    "crrr": ["cond", "reg", "reg", "reg"],
+    "cir": ["cond", "imm", "reg"],
+    "rrr": ["reg", "reg", "reg"],
+    "irr": ["imm", "reg", "reg"],
+
+    "i": ["imm"],
+    "r": ["reg"],
+    "c": ["cond"],
+    "ca": ["cond", "addr"],
+    "a": ["addr"],
+    "ra": ["reg", "addr"]
+  },
+
+  "syntax": {
+    "nop": "empty",
+    "hlt": "c",
+
+    "mov": "crr",
+    "not": "crr",
+    "neg": "crr",
+
+    "add": "crrr",
+    "adc": "crrr",
+    "sub": "crrr",
+    "sbc": "crrr",
+    "or": "crrr",
+    "and": "crrr",
+    "xor": "crrr",
+    "cmp": "crr",
+    "test": "crr",
+
+    "rsh": "crr",
+    "rshc": "crr",
+    "lsh": "crr",
+    "lshc": "crr",
+    "arsh": "crr",
+
+    "lod": "crr",
+    "sto": "crr",
+
+    "addi": "rir",
+    "adci": "rir",
+    "subi": "rir",
+    "sbci": "rir",
+    "ori": "rir",
+    "andi": "rir",
+    "xori": "rir",
+
+    "addia": "irr",
+    "adcia": "irr",
+    "subia": "irr",
+    "sbcia": "irr",
+    "oria": "irr",
+    "andia": "irr",
+    "xoria": "irr",
+
+    "cmpi": "cri",
+    "testi": "cri",
+    "cmpia": "cir",
+    "testia": "cir",
+
+    "rshci": "cir",
+    "lshci": "cir",
+
+    "ldi": "cri",
+    "lodi": "car",
+    "stoi": "car",
+    "stoid": "cri",
+
+    "clr": "cr",
+    "inc": "r",
+    "dec": "r",
+    "jmp": "ca",
+    "jmpr": "cr",
+    "brar": "cr",
+    "push": "r",
+    "pop": "r",
+    "call": "a",
+    "callr": "r",
+    "ret": "c",
+    "swap": "rr",
+    "for": "ra",
+    "local_s": "rri",
+    "local_g": "rri"
+  },
+
+  "enc temp": {
+    "alu": ["0000_0000__DDDD_CCCC", "BBBB_AAAA__'(OPCODE)"],
+    "alu_check": ["0000_0000__0000_CCCC", "BBBB_AAAA__'(OPCODE)"],
+    "imm_alu_a": ["AAAA_AAAA__AAAA_AAAA", "BBBB_CCCC__'(OPCODE)"],
+    "imm_alu_b": ["BBBB_BBBB__BBBB_BBBB", "AAAA_CCCC__'(OPCODE)"],
+    "imm_a_check": ["BBBB_BBBB__BBBB_BBBB", "CCCC_AAAA__'(OPCODE)"],
+    "imm_b_check": ["CCCC_CCCC__CCCC_CCCC", "BBBB_AAAA__'(OPCODE)"],
+
+    "mem_w": ["0000_0000__0000_CCCC", "BBBB_AAAA__'(OPCODE)"],
+    "mem_r": ["0000_0000__CCCC_0000", "BBBB_AAAA__'(OPCODE)"],
+    "imm_mem": ["BBBB_BBBB__BBBB_BBBB", "CCCC_AAAA__'(OPCODE)"],
+
+    "unary_alu_a": ["0000_0000__CCCC_0000", "BBBB_AAAA__'(OPCODE)"],
+    "unary_alu_b": ["0000_0000__CCCC_BBBB", "0000_AAAA__'(OPCODE)"],
+    "unary_imm": ["BBBB_BBBB__BBBB_BBBB", "CCCC_AAAA__'(OPCODE)"],
+
+    "empty": ["0000_0000__0000_0000", "0000_0000__'(OPCODE)"]
+  },
+  "encodings": {
+    "nop": "empty",
+    "hlt": ["0000_0000__0000_0000", "0000_AAAA__'(OPCODE)"],
+    "mov": "unary_alu_b",
+    "not": "unary_alu_b",
+    "neg": "unary_alu_b",
+
+    "add": "alu",
+    "adc": "alu",
+    "sub": "alu",
+    "sbc": "alu",
+    "or": "alu",
+    "and": "alu",
+    "xor": "alu",
+    "cmp": "alu_check",
+    "test": "alu_check",
+
+    "rsh": "unary_alu_a",
+    "rshc": "unary_alu_a",
+    "lsh": "unary_alu_a",
+    "lshc": "unary_alu_a",
+    "arsh": "unary_alu_a",
+    "lod": "mem_r",
+    "sto": "mem_w",
+    "addi": "imm_alu_b",
+    "adci": "imm_alu_b",
+    "subi": "imm_alu_b",
+    "sbci": "imm_alu_b",
+    "ori": "imm_alu_b",
+    "andi": "imm_alu_b",
+    "xori": "imm_alu_b",
+    "addia": "imm_alu_a",
+    "adcia": "imm_alu_a",
+    "subia": "imm_alu_a",
+    "sbcia": "imm_alu_a",
+    "oria": "imm_alu_a",
+    "andia": "imm_alu_a",
+    "xoria": "imm_alu_a",
+    "cmpi": "imm_b_check",
+    "testi": "imm_b_check",
+    "cmpia": "imm_a_check",
+    "testia": "imm_a_check",
+    "rshci": "unary_imm",
+    "lshci": "unary_imm",
+    "ldi": ["CCCC_CCCC__CCCC_CCCC", "BBBB_AAAA__'(OPCODE)"],
+    "lodi": "imm_mem",
+    "stoi": "imm_mem",
+    "stoid": ["CCCC_CCCC__CCCC_CCCC", "BBBB_AAAA__'(OPCODE)"]
+  },
+
+  "t table": {},
+
+  "inst spills": {}
+}

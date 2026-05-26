@@ -1,0 +1,55 @@
+        # py assemblers\assembler.py custom_assembly\superscalar_cpu\test.asm isa_files\superscalar_cpu.json -f lgsm -d
+        
+  NULL: .import "definitions.asm"
+        
+  NULL: .org 0
+000000: start:
+            .def x, r0
+            .def y, r1
+            .def x_vel, r2
+            .def y_vel, r3
+            .def pos, r4
+            .def prev_pos, r5
+        
+000000:     ldi true, x_vel, 3
+000002:     ldi true, y_vel, 2
+000004:     ldi true, x, 30
+000006:     ldi true, y, 10
+000008:     ldi true, prev_pos, screen
+        
+00000a:     loop:
+00000a:         stoid true, prev_pos, 0
+        
+00000c:         add true, x, x_vel, x
+00000e:         add true, y, y_vel, y
+        
+000010:         cmpi true, x, screen_width
+000012:         ldi shi, x, screen_width 
+000014:         neg shi, x_vel, x_vel
+        
+000016:         cmpi true, x, 0
+000018:         clr slo, x
+00001a:         neg slo, x_vel, x_vel
+        
+00001c:         cmpi true, y, screen_height
+00001e:         ldi shi, y, screen_height
+000020:         neg shi, y_vel, y_vel
+        
+000022:         cmpi true, y, 0
+000024:         clr slo, y
+000026:         neg slo, y_vel, y_vel
+        
+000028:         ldi true, r6, 6
+00002a:         mov true, y, pos
+00002c:         shift_loop:
+00002c:             lsh true, pos, pos
+00002e:             for r6, shift_loop
+                
+000032:         addi pos, screen, pos
+000034:         add true, pos, x, pos
+                
+000036:         stoid true, pos, 0xffff
+        
+000038:         mov true, pos, prev_pos
+00003a:         jmp true, loop
+        
